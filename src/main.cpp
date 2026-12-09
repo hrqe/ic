@@ -17,15 +17,13 @@
 #define SCREEN_WIDTH 128 // largura do display OLED, em pixels
 #define SCREEN_HEIGHT 64 // altura do display OLED, em pixels
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RST);
-
 //#define LMIC_DEBUG_LEVEL 1
-#define LORA_GAIN 10
+#define LORA_GAIN 14
 
 #include <DHT.h>
 #define DHT_PIN 13
 #define DHT_TYPE DHT22
 DHT dht(DHT_PIN, DHT_TYPE);
-
 Adafruit_ADS1115 ads; // leitura do CO pelo ADS1115
 #define MICS_NH3_PIN  35
 #define MICS_NO2_PIN  36
@@ -324,6 +322,17 @@ void do_send(osjob_t* j){
     }
     else{
         buildPacket(txBuffer);
+
+        LMIC_disableChannel(8);
+        //LMIC_disableChannel(9);
+        LMIC_disableChannel(10);
+        LMIC_disableChannel(11);
+        LMIC_disableChannel(12);
+        LMIC_disableChannel(13);
+        LMIC_disableChannel(14);
+        LMIC_disableChannel(15);
+        //LMIC_disableChannel(65); // canal de 500 kHz da sub-banda 1 (só usado em DR6)
+
         LMIC_setTxData2(1, txBuffer, sizeof(txBuffer), 0);  // coloca o pacote na fila de envio na Porta 1. O parâmetro 0 indica que o envio não é confirmado, ou seja, o dispositivo não espera por um reconhecimento do servidor para considerar o envio bem-sucedido. Se fosse 1, o dispositivo aguardaria um reconhecimento do servidor para confirmar que o pacote foi recebido corretamente. O uso de envios não confirmados pode ser útil para economizar energia e reduzir a latência, mas pode resultar em perda de pacotes se houver interferência ou problemas de comunicação na rede.
         Serial.println("Packet queued");
     }
